@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session-Based Recommender Demo — Team 26</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1b1f27;--mute:#5b6573;--line:#d9e0ea;--navy:#1f3864;--blue:#2f6fdb;--org:#e0663a;--green:#2e8b62}
+@media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1b212b;--ink:#e8ecf2;--mute:#9aa5b4;--line:#2c3441;--navy:#8fb0ee}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#1f3864;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:650}header span{font-size:13px;opacity:.8}
+main{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;padding:18px 24px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:15px;margin:0 0 4px;color:var(--navy)}p.sub{margin:0 0 12px;font-size:12.5px;color:var(--mute)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button,input{font:inherit;font-size:13px;border-radius:8px;border:1px solid var(--line);padding:7px 12px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button:hover{border-color:var(--blue)}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+input{width:150px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--card);text-align:left;padding:0;transition:transform .08s}
+.item:hover{transform:translateY(-2px);border-color:var(--blue)}
+.tile{height:62px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px}
+.item small{display:block;padding:5px 8px;font-size:11.5px;color:var(--mute)}
+.timeline{display:flex;gap:8px;flex-wrap:wrap;min-height:78px;align-items:center}
+.step{position:relative;width:70px;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.step.last{border-color:var(--blue)}.step .tile{height:44px;font-size:15px}.step small{display:block;text-align:center;font-size:11px;padding:3px 0;color:var(--mute)}
+.arrow{color:var(--mute)}.empty{color:var(--mute);font-size:13px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col h3{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:50%}
+.pick{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:8px;cursor:pointer;position:relative;overflow:hidden}
+.pick:hover{border-color:var(--blue)}
+.pick .tile{width:38px;height:38px;border-radius:8px;font-size:12px;flex:none}
+.pick .meta{flex:1;min-width:0}.pick b{font-size:13px}.pick .bar{height:5px;border-radius:3px;margin-top:5px;background:var(--line)}.pick .bar i{display:block;height:100%;border-radius:3px}
+.tag{font-size:10.5px;padding:1px 6px;border-radius:9px;background:var(--line);color:var(--mute);margin-left:4px}
+.hit{outline:2px solid var(--green);background:rgba(46,139,98,.1)}
+.truth{margin-top:10px;font-size:13px;padding:8px 10px;border-radius:8px;background:rgba(46,139,98,.12);border:1px dashed var(--green)}
+.legend{font-size:12px;color:var(--mute);margin-top:8px}
+</style></head><body>
+<header><h1>Session-Based Recommender — Live Demo</h1><span>Team 26 · Project 7 · GRU4Rec vs SASRec · YOOCHOOSE</span></header>
+<main>
+<section>
+  <h2>1. Browse the shop</h2><p class="sub">Click an item to “view” it. Items are anonymous ids in this dataset (the 60 most popular are shown).</p>
+  <div class="toolbar">
+    <input id="idIn" type="number" min="1" placeholder="Item id…"><button id="addBtn">View item</button>
+    <button id="randBtn">Replay a test session</button><button id="resetBtn">Reset</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+<section>
+  <h2>2. Current session</h2><p class="sub" id="sessSub">No clicks yet.</p>
+  <div class="timeline" id="timeline"><span class="empty">Your clicks will appear here.</span></div>
+  <div id="replayCtl" style="display:none;margin-top:10px"><button class="primary" id="nextBtn">Next click ▶</button> <span class="legend" id="replayInfo"></span></div>
+  <div id="truth"></div>
+  <h2 style="margin-top:18px">3. Next-item picks (top 5)</h2><p class="sub">Click a pick to view it next. The bar shows the model’s predicted probability.</p>
+  <div class="cols">
+    <div class="col"><h3><span class="dot" style="background:var(--blue)"></span>GRU4Rec</h3><div id="gru"><span class="empty">Waiting for a click…</span></div></div>
+    <div class="col"><h3><span class="dot" style="background:var(--org)"></span>SASRec</h3><div id="sas"><span class="empty">Waiting for a click…</span></div></div>
+  </div>
+  <div class="legend">“in session” = the item was already viewed (a repeat click). Green outline = matches the real next click in a replayed session.</div>
+</section>
+</main>
+<script>
+let session=[], replay=null, replayPos=0;
+const $=id=>document.getElementById(id);
+const hue=i=>(i*47)%360, tile=(i,cls='tile')=>`<div class="${cls}" style="background:linear-gradient(135deg,hsl(${hue(i)} 62% 48%),hsl(${(hue(i)+40)%360} 62% 38%))">#${i}</div>`;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});return r.json()}
+function drawGrid(items){$('grid').innerHTML=items.map(i=>`<button class="item" data-i="${i}">${tile(i)}<small>Item ${i}</small></button>`).join('');
+  $('grid').querySelectorAll('.item').forEach(b=>b.onclick=()=>{if(!replay)add(+b.dataset.i)})}
+function drawTimeline(){
+  $('sessSub').textContent=session.length?`${session.length} click${session.length>1?'s':''} so far`:'No clicks yet.';
+  $('timeline').innerHTML=session.length?session.map((i,k)=>`<div class="step ${k==session.length-1?'last':''}">${tile(i)}<small>click ${k+1}</small></div>`).join('<span class="arrow">→</span>'):'<span class="empty">Your clicks will appear here.</span>'}
+function drawPicks(el,list,truth,color){
+  el.innerHTML=list.map(p=>`<div class="pick ${truth===p.item?'hit':''}" data-i="${p.item}">${tile(p.item)}<div class="meta"><b>Item ${p.item}</b>${p.in_session?'<span class="tag">in session</span>':''}<div class="bar"><i style="width:${Math.min(100,p.prob*100*2.5)}%;background:${color}"></i></div><small style="font-size:11px;color:var(--mute)">${(p.prob*100).toFixed(1)}%</small></div></div>`).join('');
+  el.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(!replay)add(+b.dataset.i)})}
+async function refresh(){
+  drawTimeline(); if(!session.length)return;
+  const r=await api('/api/predict',{session,k:5}); const truth=replay&&replayPos<replay.length?replay[replayPos]:null;
+  drawPicks($('gru'),r.GRU4Rec,truth,'var(--blue)'); drawPicks($('sas'),r.SASRec,truth,'var(--org)');
+  $('truth').innerHTML=truth?`<div class="truth">Actual next click in this test session: <b>Item ${truth}</b> — picks that match are outlined in green.</div>`:(replay?'<div class="truth">End of the replayed session.</div>':'')}
+function add(i){session.push(i);refresh()}
+function reset(){session=[];replay=null;replayPos=0;$('replayCtl').style.display='none';$('truth').innerHTML='';$('gru').innerHTML=$('sas').innerHTML='<span class="empty">Waiting for a click…</span>';drawTimeline()}
+$('addBtn').onclick=()=>{const v=+$('idIn').value;if(v>=1&&!replay){add(v);$('idIn').value=''}};
+$('resetBtn').onclick=reset;
+$('randBtn').onclick=async()=>{reset();const t=await api('/api/test_session');replay=t.session;replayPos=1;session=[replay[0]];
+  $('replayCtl').style.display='block';$('replayInfo').textContent=`Test session #${t.idx} (${replay.length} clicks)`;refresh()};
+$('nextBtn').onclick=()=>{if(replay&&replayPos<replay.length){session.push(replay[replayPos]);replayPos++;refresh()}};
+api('/api/info').then(d=>drawGrid(d.popular));
+</script></body></html>

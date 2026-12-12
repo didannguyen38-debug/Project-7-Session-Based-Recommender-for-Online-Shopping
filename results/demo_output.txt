@@ -1,0 +1,40 @@
+Replaying test session #10046
+
+click 1: user views item 339   (session so far: [339])
+   GRU4Rec  next-item picks: 121, 68, 439, 339, 168
+   SASRec   next-item picks: 339, 68, 168, 210, 254
+   actual next click: 72   ([x] = model got it in top-5)
+
+click 2: user views item 72   (session so far: [339, 72])
+   GRU4Rec  next-item picks: [72], 82, 68, 121, 63
+   SASRec   next-item picks: [72], 82, 286, 63, 56
+   actual next click: 72   ([x] = model got it in top-5)
+
+click 3: user views item 72   (session so far: [339, 72, 72])
+   GRU4Rec  next-item picks: 72, 82, 68, 234, 63
+   SASRec   next-item picks: 72, 82, 286, 63, 56
+   actual next click: 445   ([x] = model got it in top-5)
+
+click 4: user views item 445   (session so far: [339, 72, 72, 445])
+   GRU4Rec  next-item picks: 82, 241, 72, 121, 118
+   SASRec   next-item picks: 82, [445], 72, 241, 382
+   actual next click: 445   ([x] = model got it in top-5)
+
+click 5: user views item 445   (session so far: [339, 72, 72, 445, 445])
+   GRU4Rec  next-item picks: 241, [82], 118, 121, 72
+   SASRec   next-item picks: [82], 445, 72, 241, 317
+   actual next click: 82   ([x] = model got it in top-5)
+
+click 6: user views item 82   (session so far: [339, 72, 72, 445, 445, 82])
+   GRU4Rec  next-item picks: [82], 72, 241, 118, 121
+   SASRec   next-item picks: [82], 72, 56, 286, 63
+   actual next click: 82   ([x] = model got it in top-5)
+
+click 7: user views item 82   (session so far: [339, 72, 72, 445, 445, 82, 82])
+   GRU4Rec  next-item picks: 82, 72, 241, 56, 234
+   SASRec   next-item picks: 82, 72, 56, 286, 63
+   actual next click: 272   ([x] = model got it in top-5)
+
+click 8: user views item 272   (session so far: [339, 72, 72, 445, 445, 82, 82, 272])
+   GRU4Rec  next-item picks: 82, 241, 272, 121, 72
+   SASRec   next-item picks: 272, 82, 249, 241, 163

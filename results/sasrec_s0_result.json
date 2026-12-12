@@ -1,0 +1,26 @@
+{
+ "model": "sasrec",
+ "seed": 0,
+ "best_epoch": 6,
+ "val_recall20": 0.6574983187626093,
+ "val_mrr20": 0.2828681030344128,
+ "test_recall20": 0.6735132208284451,
+ "test_mrr20": 0.2859721480136616,
+ "n_params": 1162240,
+ "train_sec": 1144.539347410202,
+ "args": {
+  "model": "sasrec",
+  "seed": 0,
+  "epochs": 12,
+  "dim": 64,
+  "lr": 0.002,
+  "batch": 512,
+  "dropout": 0.25,
+  "max_len": 50,
+  "patience": 3,
+  "time_budget": 135.0,
+  "tag": "",
+  "data_dir": "data",
+  "out_dir": "results"
+ }
+}

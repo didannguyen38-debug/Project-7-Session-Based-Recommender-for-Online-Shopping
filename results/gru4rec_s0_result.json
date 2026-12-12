@@ -1,0 +1,26 @@
+{
+ "model": "gru4rec",
+ "seed": 0,
+ "best_epoch": 12,
+ "val_recall20": 0.6333333333333333,
+ "val_mrr20": 0.26796045316460376,
+ "test_recall20": 0.6552657702373432,
+ "test_mrr20": 0.27363078535816476,
+ "n_params": 1133440,
+ "train_sec": 1191.7050971984863,
+ "args": {
+  "model": "gru4rec",
+  "seed": 0,
+  "epochs": 12,
+  "dim": 64,
+  "lr": 0.002,
+  "batch": 512,
+  "dropout": 0.25,
+  "max_len": 50,
+  "patience": 3,
+  "time_budget": 120.0,
+  "tag": "",
+  "data_dir": "data",
+  "out_dir": "results"
+ }
+}
